@@ -1,29 +1,31 @@
 package chess;
 
-class Bishop extends Piece{
-	private PieceColour colour;
-	private String symbol;
+public class Bishop extends Piece{
 
-	Bishop(PieceColour pc){
-		if (pc.equals(PieceColour.WHITE)){
-			this.colour=PieceColour.WHITE;
-			this.symbol="♗";
-		}
-		else if (pc.equals(PieceColour.BLACK)){
-			this.colour=PieceColour.BLACK;
-			this.symbol="♝";
-		}
-	}
-
-	public String getSymbol(){
-		return symbol;
-	}
-	public PieceColour getColour(){
-		return colour;
+	public Bishop(PieceColour pc){
+		// super construcor to set tthe piece colour and respective symbol
+		super(pc, (pc==PieceColour.WHITE)?"♗":"♝");
 	}
 
 	@Override
-	boolean isLegitMove(int i0, int j0, int i1, int j1) {
+	public boolean isLegitMove(int i0, int j0, int i1, int j1) {
+		if (i1<0 || i1 > 7 || j1 < 0 || j1 > 7 || (i1==i0 && j1==j0)){
+			return false;
+		}
+		
+		if (Math.abs(i0-i1) == Math.abs(j0-j1)){
+			int iStep = (i1-i0)/Math.abs(i1-i0);
+			int jStep = (j1-j0)/Math.abs(j1-j0);
+			for (int i = i0+iStep, j = j0+jStep; i!=i1 && j!=j1; i+=iStep, j+=jStep){
+				if (Board.hasPiece(i, j)){
+					return false;
+				}
+			}
+			if (Board.hasPiece(i1, j1) && Board.getPiece(i1, j1).getColour() == this.getColour()){
+				return false;
+			}
+			return true;
+		} 
 		return false;
 	}
 }
